@@ -1,0 +1,44 @@
+package com.julian.backend_finanzas_personales.controllers;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.julian.backend_finanzas_personales.controllers.dtos.request.UserRegisterRequestDTO;
+import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserRegisterResponseDTO;
+import com.julian.backend_finanzas_personales.services.UserService;
+
+@WebMvcTest(UserController.class)
+@AutoConfigureMockMvc(addFilters = false)
+public class UserControllerTest {
+
+    @MockitoBean
+    private UserService userService;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void shouldRegisterUserSuccessfully() throws Exception {
+        UserRegisterResponseDTO userResponseDTO = new UserRegisterResponseDTO("julian", "julian@gmail.com");
+        UserRegisterRequestDTO userRequestDTO = new UserRegisterRequestDTO("julian", "julian@gmail.com", "123456");
+
+        when(userService.register(userRequestDTO)).thenReturn(userResponseDTO);
+
+        mockMvc.perform(post("/api/user/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"julian\",\"email\":\"julian@gmail.com\",\"password\":\"123456\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.username").value("julian"))
+                .andExpect(jsonPath("$.email").value("julian@gmail.com"));
+    }
+}
