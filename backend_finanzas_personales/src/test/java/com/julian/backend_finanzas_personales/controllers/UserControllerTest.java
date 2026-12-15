@@ -13,7 +13,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.julian.backend_finanzas_personales.controllers.dtos.request.UserLoginRequestDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.request.UserRegisterRequestDTO;
+import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserLoginResponseDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserRegisterResponseDTO;
 import com.julian.backend_finanzas_personales.services.UserService;
 
@@ -40,5 +42,19 @@ public class UserControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.username").value("julian"))
                 .andExpect(jsonPath("$.email").value("julian@gmail.com"));
+    }
+
+    @Test
+    void shouldLoginUserSuccessfully() throws Exception{
+        UserLoginRequestDTO userRequestDTO = new UserLoginRequestDTO("julian@gmail.com", "123456");
+        UserLoginResponseDTO userResponseDTO = new UserLoginResponseDTO("tokenJWT");
+
+        when(userService.login(userRequestDTO)).thenReturn(userResponseDTO);
+
+        mockMvc.perform(post("/api/user/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"julian@gmail.com\", \"password\": \"123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("tokenJWT"));
     }
 }
