@@ -9,6 +9,7 @@ import com.julian.backend_finanzas_personales.controllers.dtos.request.UserLogin
 import com.julian.backend_finanzas_personales.controllers.dtos.request.UserRegisterRequestDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserLoginResponseDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserRegisterResponseDTO;
+import com.julian.backend_finanzas_personales.exceptions.ResourceNotFoundException;
 import com.julian.backend_finanzas_personales.exceptions.UniqueException;
 import com.julian.backend_finanzas_personales.persistence.entities.UserEntity;
 import com.julian.backend_finanzas_personales.persistence.repositories.UserRepo;
@@ -62,6 +63,11 @@ public class UserServiceImpl implements UserService {
         String token = jwtService.generateToken(authentication);
         
         return new UserLoginResponseDTO(token);
+    }
+
+    @Override
+    public UserEntity getUser(Integer userID) {
+        return userRepo.findById(userID).orElseThrow(() -> new ResourceNotFoundException("El usuario con id '" + userID + "' no existe"));
     }
 
 }
