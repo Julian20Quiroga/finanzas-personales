@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -17,14 +18,21 @@ import com.julian.backend_finanzas_personales.controllers.dtos.request.UserLogin
 import com.julian.backend_finanzas_personales.controllers.dtos.request.UserRegisterRequestDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserLoginResponseDTO;
 import com.julian.backend_finanzas_personales.controllers.dtos.responses.UserRegisterResponseDTO;
+import com.julian.backend_finanzas_personales.security.JwtAuthenticationFilter;
 import com.julian.backend_finanzas_personales.services.UserService;
 
-@WebMvcTest(UserController.class)
+@WebMvcTest(controllers = UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class UserControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @MockitoBean
+    private AuthenticationEntryPoint authenticationEntryPoint;
 
     @Autowired
     private MockMvc mockMvc;
@@ -45,7 +53,7 @@ public class UserControllerTest {
     }
 
     @Test
-    void shouldLoginUserSuccessfully() throws Exception{
+    void shouldLoginUserSuccessfully() throws Exception {
         UserLoginRequestDTO userRequestDTO = new UserLoginRequestDTO("julian@gmail.com", "123456");
         UserLoginResponseDTO userResponseDTO = new UserLoginResponseDTO("tokenJWT");
 
